@@ -180,7 +180,13 @@ function intro(){
   const m=media.find(x=>x.classList.contains('on'));
   let done=false;
   const go=()=>{if(done)return;done=true;requestAnimationFrame(()=>requestAnimationFrame(()=>body.classList.add('ready')))};
-  if(m.tagName==='VIDEO'){m.currentTime=0;m.readyState>=2?go():m.addEventListener('loadeddata',go,{once:true});setTimeout(go,1500)}
+  if(m.tagName==='VIDEO'){
+    /* a video that already has frames restarts at once; otherwise wait until it can play (after load or seek) */
+    const had=m.readyState>=2;
+    m.currentTime=0;
+    if(had)go();else m.addEventListener('canplay',go,{once:true});
+    setTimeout(go,1500);
+  }
   else m.complete?go():m.addEventListener('load',go,{once:true});
 }
 document.querySelector('.proto').addEventListener('click',e=>{
